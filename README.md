@@ -157,3 +157,7 @@ The response comes in pages of 100; follow `@odata.nextLink`, or set `$top` (up 
 Scanning is done by [Grype](https://github.com/anchore/grype) from Anchore, Apache-2.0. Firebreak
 downloads a pinned Grype release at run time and checks it against its published SHA-256; Grype
 then downloads its own vulnerability database.
+
+## License
+
+Apache-2.0; see [LICENSE](LICENSE).
