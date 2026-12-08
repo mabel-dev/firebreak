@@ -1,4 +1,4 @@
-name: Firebreak
+name: Firebreak CVE Gate
 description: Fail the build when it ships a CVE that attackers are known to exploit (CISA KEV), checked by Grype.
 author: mabel-dev
 
