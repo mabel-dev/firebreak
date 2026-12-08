@@ -1,0 +1,57 @@
+name: Firebreak
+description: Fail the build when it ships a CVE that attackers are known to exploit (CISA KEV), checked by Grype.
+author: mabel-dev
+
+branding:
+  icon: shield
+  color: orange
+
+inputs:
+  target:
+    description: >-
+      What to scan, in Grype's source syntax: docker:IMAGE (an image in the local Docker daemon),
+      dir:PATH (a source tree with lockfiles), sbom:FILE (a CycloneDX or SPDX SBOM),
+      registry:IMAGE (pull straight from a registry).
+    required: true
+  rules:
+    description: >-
+      Which rules block, separated by commas. A finding that any chosen rule matches fails the
+      step. Available: kev (listed in CISA's Known Exploited Vulnerabilities catalog).
+    required: false
+    default: kev
+  signals-url:
+    description: >-
+      The OData entity set of per-CVE signals. The default is Opteryx's public table, which needs
+      no token.
+    required: false
+    default: https://odata.opteryx.app/api/v4/demo/security/cve_risk_signals
+
+outputs:
+  blocked-count:
+    description: The number of blocked findings (0 when the step passes).
+    value: ${{ steps.gate.outputs.blocked-count }}
+  report:
+    description: Path to a JSON array of the blocked findings (CVE, package, version, fixed-in, rule).
+    value: ${{ steps.gate.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install Grype
+      id: grype
+      shell: bash
+      run: echo "path=$(bash "$GITHUB_ACTION_PATH/lib/install-grype.sh" "$RUNNER_TEMP/firebreak/bin")" >> "$GITHUB_OUTPUT"
+      env:
+        GRYPE_CHECK_FOR_APP_UPDATE: "false"
+
+    - name: Firebreak
+      id: gate
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/lib/firebreak.sh"
+      env:
+        FIREBREAK_TARGET: ${{ inputs.target }}
+        FIREBREAK_RULES: ${{ inputs.rules }}
+        FIREBREAK_SIGNALS_URL: ${{ inputs.signals-url }}
+        FIREBREAK_WORK: ${{ runner.temp }}/firebreak/run
+        GRYPE: ${{ steps.grype.outputs.path }}
+        GRYPE_CHECK_FOR_APP_UPDATE: "false"

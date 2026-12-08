@@ -1,0 +1,87 @@
+# Firebreak's own checks: the rule plumbing offline, then the action itself against the fixtures,
+# the live public CVE data and a freshly built image.
+name: test
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1" # weekly: the data and Grype's database move even when this repo doesn't
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash test/test.sh
+
+  action:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: A project with Log4Shell is blocked
+        id: vulnerable
+        continue-on-error: true
+        uses: ./
+        with:
+          target: dir:test/fixtures/vulnerable
+
+      - name: An SBOM with Log4Shell is blocked
+        id: sbom
+        continue-on-error: true
+        uses: ./
+        with:
+          target: sbom:test/fixtures/vulnerable.cdx.json
+
+      - name: The patched project passes
+        id: patched
+        uses: ./
+        with:
+          target: dir:test/fixtures/patched
+
+      - name: An unknown rule fails rather than passing
+        id: unknown-rule
+        continue-on-error: true
+        uses: ./
+        with:
+          target: dir:test/fixtures/patched
+          rules: kev, no-such-rule
+
+      - name: Build a small image
+        run: printf 'FROM alpine:3.21\n' | docker build -t firebreak-test:latest -
+
+      - name: An image in the local daemon is scanned
+        id: image
+        uses: ./
+        with:
+          target: docker:firebreak-test:latest
+
+      - name: Check the outcomes
+        env:
+          VULNERABLE: ${{ steps.vulnerable.outcome }}
+          SBOM: ${{ steps.sbom.outcome }}
+          PATCHED: ${{ steps.patched.outcome }}
+          PATCHED_COUNT: ${{ steps.patched.outputs.blocked-count }}
+          UNKNOWN_RULE: ${{ steps.unknown-rule.outcome }}
+          IMAGE: ${{ steps.image.outcome }}
+        run: |
+          set -u
+          ok=1
+          expect() { if [ "$2" = "$3" ]; then echo "ok   $1: $2"; else echo "FAIL $1: got '$2', want '$3'"; ok=0; fi; }
+          expect vulnerable    "$VULNERABLE"    failure
+          expect sbom          "$SBOM"          failure
+          expect patched       "$PATCHED"       success
+          expect patched-count "$PATCHED_COUNT" 0
+          expect unknown-rule  "$UNKNOWN_RULE"  failure
+          expect image         "$IMAGE"         success
+          [ "$ok" = 1 ]
