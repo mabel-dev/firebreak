@@ -21,10 +21,10 @@ inputs:
     default: kev
   signals-url:
     description: >-
-      The OData entity set of per-CVE signals. The default is Opteryx's public table, which needs
-      no token.
+      The OData entity set of CVE records the rules are checked against, one row per CVE. The
+      default is Opteryx's public copy of NVD, which needs no token.
     required: false
-    default: https://odata.opteryx.app/api/v4/demo/security/cve_risk_signals
+    default: https://odata.opteryx.app/api/v4/public/security/nvd_vulnerabilities
 
 outputs:
   blocked-count:

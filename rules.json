@@ -2,8 +2,8 @@
   "kev": {
     "label": "CISA KEV",
     "description": "Listed in CISA's Known Exploited Vulnerabilities catalog",
-    "column": "in_kev",
-    "op": "eq",
-    "value": true
+    "column": "cisa_exploit_added",
+    "op": "ne",
+    "value": null
   }
 }

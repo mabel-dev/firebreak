@@ -7,7 +7,7 @@ check() { [ "$2" = "$3" ] || { printf '%s: got\n%s\nwant\n%s\n' "$1" "$2" "$3"; 
 
 # filter.jq: the kev rule becomes one OData comparison and selects only the columns it needs.
 check "filter kev" "$(jq -c --argjson names '["kev"]' -f "$lib/filter.jq" "$rules")" \
-  '{"filter":"in_kev eq true","select":"cve_id,in_kev"}'
+  '{"filter":"cisa_exploit_added ne null","select":"cisa_exploit_added,cve_id"}'
 
 # filter.jq: unknown and empty rule lists are refused, naming what exists.
 err="$(jq --argjson names '["kev","epss"]' -f "$lib/filter.jq" "$rules" 2>&1 || true)"

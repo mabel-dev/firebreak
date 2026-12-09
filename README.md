@@ -5,11 +5,11 @@ Stop a build when it would ship a vulnerability that attackers are already explo
 Most scanners list every CVE they find, and a list of hundreds gets ignored. Firebreak fails the
 step only for the CVEs that CISA has confirmed are exploited in the wild: the
 [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
-(KEV), about 1,800 of the 440,000 CVEs in NVD. Everything else passes.
+(KEV), about 1,800 of the more than 440,000 CVEs in NVD. Everything else passes.
 
 ```yaml
       - name: Firebreak
-        uses: mabel-dev/firebreak@v1
+        uses: mabel-dev/firebreak@v1.1.0
         with:
           target: dir:.
 ```
@@ -20,8 +20,8 @@ No token, no account, no API key.
 
 1. [Grype](https://github.com/anchore/grype) scans your target and lists every known
    vulnerability in it.
-2. Firebreak fetches the CVEs the rules block from a public table of per-CVE signals
-   (`demo.security.cve_risk_signals` on [Opteryx](https://opteryx.app)), over OData with no
+2. Firebreak fetches the CVEs the rules block from a public copy of NVD
+   (`public.security.nvd_vulnerabilities` on [Opteryx](https://opteryx.app)), over OData with no
    sign-in.
 3. Every Grype finding is checked under its own id and each related id, so a GitHub advisory
    (`GHSA-…`) is judged by the CVE it refers to.
@@ -79,7 +79,7 @@ jobs:
         run: docker build -t "my-app:${GITHUB_SHA}" .
 
       - name: Firebreak
-        uses: mabel-dev/firebreak@v1
+        uses: mabel-dev/firebreak@v1.1.0
         with:
           target: docker:my-app:${{ github.sha }}
 
@@ -102,7 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: mabel-dev/firebreak@v1
+      - uses: mabel-dev/firebreak@v1.1.0
         with:
           target: dir:.
 ```
@@ -113,7 +113,7 @@ jobs:
 | --- | --- | --- |
 | `target` | (required) | What to scan; see above. |
 | `rules` | `kev` | Which rules block, separated by commas. An unknown rule name fails the step. |
-| `signals-url` | Opteryx's public table | The OData entity set the CVE signals are read from. |
+| `signals-url` | Opteryx's public NVD table | The OData entity set the CVE records are read from, one row per CVE. |
 
 ### Rules
 
@@ -121,10 +121,10 @@ jobs:
 | --- | --- |
 | `kev` | it is listed in CISA's Known Exploited Vulnerabilities catalog |
 
-Each rule is one comparison on one column of the signals table, declared in
+Each rule is one comparison on one column of the NVD table, declared in
 [`rules.json`](rules.json). The same declaration builds the query and judges the findings, so the
-two can't disagree. The table also carries EPSS scores, ransomware use and public exploit counts,
-which is where further rules will come from.
+two can't disagree. The table also carries CVSS scores and vectors, CISA's SSVC exploitation
+status and whether NVD lists an exploit reference, which is where further rules will come from.
 
 ## Outputs
 
@@ -140,14 +140,15 @@ runner. Windows runners are not supported; the step fails and says so.
 
 ## The data
 
-The signals table joins, per CVE, the NVD record, CISA KEV, FIRST's EPSS scores and Exploit-DB.
+The table holds one row per CVE from NVD, including the CISA KEV fields NVD carries: `kev` blocks a
+CVE when `cisa_exploit_added` is set, which flags the same CVEs as CISA's own catalog.
 Opteryx publishes it as public, anonymous data, so you can query the same table yourself. For
 example, every KEV CVE:
 
 ```sh
-curl -G https://odata.opteryx.app/api/v4/demo/security/cve_risk_signals \
-  --data-urlencode '$filter=in_kev eq true' \
-  --data-urlencode '$select=cve_id,kev_date_added,ransomware'
+curl -G https://odata.opteryx.app/api/v4/public/security/nvd_vulnerabilities \
+  --data-urlencode '$filter=cisa_exploit_added ne null' \
+  --data-urlencode '$select=cve_id,cisa_exploit_added,cisa_vulnerability_name'
 ```
 
 The response comes in pages of 100; follow `@odata.nextLink`, or set `$top` (up to 100,000).

@@ -4,7 +4,7 @@
 # Environment:
 #   FIREBREAK_TARGET       what Grype scans: docker:IMAGE, dir:PATH, sbom:FILE, registry:IMAGE ...
 #   FIREBREAK_RULES        rule names from rules.json, separated by commas, spaces or newlines
-#   FIREBREAK_SIGNALS_URL  the OData entity set holding the per-CVE signals
+#   FIREBREAK_SIGNALS_URL  the OData entity set of CVE records, one row per CVE
 #   GRYPE                  path to the grype binary
 #   FIREBREAK_WORK         scratch directory
 #

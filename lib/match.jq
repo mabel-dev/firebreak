@@ -1,5 +1,5 @@
 # Grype JSON in; out: one JSON object per blocked finding.
-#   $signals[0]: array of cve_risk_signals rows (cve_id plus the rule columns)
+#   $signals[0]: array of CVE rows (cve_id plus the rule columns)
 #   $rules[0]:   rules.json
 #   $names:      the chosen rule names
 # A finding is checked under its own id and every related id (so a GHSA is judged by its CVE).

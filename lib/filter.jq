@@ -1,5 +1,5 @@
 # rules.json in, with $names (the rule names chosen); out: {filter, select} for the OData query.
-# Each rule is one comparison on one column of cve_risk_signals; a CVE is fetched if ANY
+# Each rule is one comparison on one column of the CVE table; a CVE is fetched if ANY
 # chosen rule holds. match.jq applies the same comparisons, so the two cannot disagree.
 def literal: if type == "string" then "'" + gsub("'"; "''") + "'" else tojson end;
 . as $rules
