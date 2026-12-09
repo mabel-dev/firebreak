@@ -23,7 +23,7 @@ fail() { echo "::error title=Firebreak::$*"; { echo "### Firebreak could not run
 
 [ -n "${FIREBREAK_TARGET:-}" ] || fail "the target input is empty"
 names="$(printf '%s' "${FIREBREAK_RULES:-}" | tr ', \n\t' '\n\n\n\n' | sed '/^$/d' | jq -R . | jq -sc .)"
-query="$(jq -c --argjson names "$names" -f "$here/filter.jq" "$root/rules.json" 2>&1)" \
+query="$(jq -c --argjson names "$names" -L "$here" -f "$here/filter.jq" "$root/rules.json" 2>&1)" \
   || fail "rules: ${query#jq: error (at *): }"
 
 # --- the blocklist, every page --------------------------------------------------------------
@@ -59,7 +59,7 @@ scanned="$(jq '.matches | length' "$work/grype.json")"
 
 # --- the verdict -----------------------------------------------------------------------------
 jq -c --slurpfile signals "$work/signals.json" --slurpfile rules "$root/rules.json" \
-  --argjson names "$names" -f "$here/match.jq" "$work/grype.json" | jq -s . > "$work/blocked.json"
+  --argjson names "$names" -L "$here" -f "$here/match.jq" "$work/grype.json" | jq -s . > "$work/blocked.json"
 blocked="$(jq length "$work/blocked.json")"
 rule_list="$(jq -r 'join(", ")' <<<"$names")"
 

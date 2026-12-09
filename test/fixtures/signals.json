@@ -1,3 +1,4 @@
-[{"cve_id": "CVE-2021-44228", "cisa_exploit_added": "2021-12-10"},
- {"cve_id": "CVE-2023-4863", "cisa_exploit_added": "2023-09-13"},
- {"cve_id": "CVE-2021-45105", "cisa_exploit_added": null}]
+[{"cve_id": "CVE-2021-44228", "cisa_exploit_added": "2021-12-10", "cvss_v3_attack_vector": "NETWORK", "cvss_v3_user_interaction": "NONE"},
+ {"cve_id": "CVE-2023-4863", "cisa_exploit_added": "2023-09-13", "cvss_v3_attack_vector": "NETWORK", "cvss_v3_user_interaction": "REQUIRED"},
+ {"cve_id": "CVE-2021-45105", "cisa_exploit_added": null, "cvss_v3_attack_vector": "NETWORK", "cvss_v3_user_interaction": "NONE"},
+ {"cve_id": "CVE-2099-0001", "cisa_exploit_added": "2099-01-01", "cvss_v3_attack_vector": null, "cvss_v3_user_interaction": null}]

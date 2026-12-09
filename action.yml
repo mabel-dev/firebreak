@@ -16,7 +16,8 @@ inputs:
   rules:
     description: >-
       Which rules block, separated by commas. A finding that any chosen rule matches fails the
-      step. Available: kev (listed in CISA's Known Exploited Vulnerabilities catalog).
+      step. Available: kev (listed in CISA's Known Exploited Vulnerabilities catalog) and kev-remote
+      (in KEV, and reachable over the network with no user interaction).
     required: false
     default: kev
   signals-url:

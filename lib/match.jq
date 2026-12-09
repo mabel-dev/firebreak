@@ -3,15 +3,8 @@
 #   $rules[0]:   rules.json
 #   $names:      the chosen rule names
 # A finding is checked under its own id and every related id (so a GHSA is judged by its CVE).
-def holds($row):
-  .column as $c | .value as $v | ($row[$c]) as $x
-  | if   .op == "eq" then $x == $v
-    elif .op == "ne" then $x != $v
-    elif .op == "gt" then ($x != null and $x >  $v)
-    elif .op == "ge" then ($x != null and $x >= $v)
-    elif .op == "lt" then ($x != null and $x <  $v)
-    elif .op == "le" then ($x != null and $x <= $v)
-    else error("rule op \(.op) is not supported") end;
+# Conditions are in conditions.jq, shared with filter.jq. Run with -L pointing at this directory.
+include "conditions";
 
 ($signals[0] | INDEX(.cve_id)) as $by_cve
 | [$names[] as $n | $rules[0][$n] + {name: $n}] as $chosen

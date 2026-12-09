@@ -1,14 +1,110 @@
-{"matches": [
-  {"vulnerability": {"id": "GHSA-jfh8-c2jp-5v3q", "fix": {"versions": ["2.15.0"]}},
-   "relatedVulnerabilities": [{"id": "CVE-2021-44228"}],
-   "artifact": {"name": "log4j-core", "version": "2.14.1", "type": "java-archive", "locations": [{"path": "/pom.xml"}]}},
-  {"vulnerability": {"id": "CVE-2021-44228", "fix": {"versions": ["2.12.2"]}},
-   "artifact": {"name": "log4j-core", "version": "2.14.1", "type": "java-archive", "locations": [{"path": "/pom.xml"}]}},
-  {"vulnerability": {"id": "CVE-2023-4863", "fix": {"versions": ["1.3.2"]}},
-   "artifact": {"name": "libwebp", "version": "1.3.1", "type": "apk"}},
-  {"vulnerability": {"id": "GHSA-p6xc-xr62-6r2g", "fix": {"versions": ["2.17.0"]}},
-   "relatedVulnerabilities": [{"id": "CVE-2021-45105"}],
-   "artifact": {"name": "log4j-core", "version": "2.14.1", "type": "java-archive"}},
-  {"vulnerability": {"id": "CVE-2099-0001", "fix": {"versions": []}},
-   "artifact": {"name": "unknown", "version": "0.1", "type": "npm"}}
-]}
+{
+ "matches": [
+  {
+   "vulnerability": {
+    "id": "GHSA-jfh8-c2jp-5v3q",
+    "fix": {
+     "versions": [
+      "2.15.0"
+     ]
+    }
+   },
+   "relatedVulnerabilities": [
+    {
+     "id": "CVE-2021-44228"
+    }
+   ],
+   "artifact": {
+    "name": "log4j-core",
+    "version": "2.14.1",
+    "type": "java-archive",
+    "locations": [
+     {
+      "path": "/pom.xml"
+     }
+    ]
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "CVE-2021-44228",
+    "fix": {
+     "versions": [
+      "2.12.2"
+     ]
+    }
+   },
+   "artifact": {
+    "name": "log4j-core",
+    "version": "2.14.1",
+    "type": "java-archive",
+    "locations": [
+     {
+      "path": "/pom.xml"
+     }
+    ]
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "CVE-2023-4863",
+    "fix": {
+     "versions": [
+      "1.3.2"
+     ]
+    }
+   },
+   "artifact": {
+    "name": "libwebp",
+    "version": "1.3.1",
+    "type": "apk"
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "GHSA-p6xc-xr62-6r2g",
+    "fix": {
+     "versions": [
+      "2.17.0"
+     ]
+    }
+   },
+   "relatedVulnerabilities": [
+    {
+     "id": "CVE-2021-45105"
+    }
+   ],
+   "artifact": {
+    "name": "log4j-core",
+    "version": "2.14.1",
+    "type": "java-archive"
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "CVE-2099-0001",
+    "fix": {
+     "versions": []
+    }
+   },
+   "artifact": {
+    "name": "unknown",
+    "version": "0.1",
+    "type": "npm"
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "CVE-2099-0002",
+    "fix": {
+     "versions": []
+    }
+   },
+   "artifact": {
+    "name": "nobody",
+    "version": "0.2",
+    "type": "npm"
+   }
+  }
+ ]
+}

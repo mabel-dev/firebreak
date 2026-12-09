@@ -43,6 +43,14 @@ jobs:
         with:
           target: sbom:test/fixtures/vulnerable.cdx.json
 
+      - name: kev-remote blocks Log4Shell (network, no user interaction)
+        id: vulnerable-remote
+        continue-on-error: true
+        uses: ./
+        with:
+          target: dir:test/fixtures/vulnerable
+          rules: kev-remote
+
       - name: The patched project passes
         id: patched
         uses: ./
@@ -70,6 +78,7 @@ jobs:
         env:
           VULNERABLE: ${{ steps.vulnerable.outcome }}
           SBOM: ${{ steps.sbom.outcome }}
+          VULNERABLE_REMOTE: ${{ steps.vulnerable-remote.outcome }}
           PATCHED: ${{ steps.patched.outcome }}
           PATCHED_COUNT: ${{ steps.patched.outputs.blocked-count }}
           UNKNOWN_RULE: ${{ steps.unknown-rule.outcome }}
@@ -80,6 +89,7 @@ jobs:
           expect() { if [ "$2" = "$3" ]; then echo "ok   $1: $2"; else echo "FAIL $1: got '$2', want '$3'"; ok=0; fi; }
           expect vulnerable    "$VULNERABLE"    failure
           expect sbom          "$SBOM"          failure
+          expect kev-remote    "$VULNERABLE_REMOTE" failure
           expect patched       "$PATCHED"       success
           expect patched-count "$PATCHED_COUNT" 0
           expect unknown-rule  "$UNKNOWN_RULE"  failure

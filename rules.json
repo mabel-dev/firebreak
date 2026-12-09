@@ -5,5 +5,20 @@
     "column": "cisa_exploit_added",
     "op": "ne",
     "value": null
+  },
+  "kev-remote": {
+    "label": "CISA KEV (network; no user interaction)",
+    "description": "In KEV, and its CVSS v3 score says an attacker can reach it over the network with no user interaction. A KEV CVE with no CVSS v3 score is blocked too.",
+    "all": [
+      {"column": "cisa_exploit_added", "op": "ne", "value": null},
+      {"any": [
+        {"column": "cvss_v3_attack_vector", "op": "eq", "value": "NETWORK"},
+        {"column": "cvss_v3_attack_vector", "op": "eq", "value": null}
+      ]},
+      {"any": [
+        {"column": "cvss_v3_user_interaction", "op": "eq", "value": "NONE"},
+        {"column": "cvss_v3_user_interaction", "op": "eq", "value": null}
+      ]}
+    ]
   }
 }

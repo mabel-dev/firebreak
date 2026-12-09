@@ -9,7 +9,7 @@ step only for the CVEs that CISA has confirmed are exploited in the wild: the
 
 ```yaml
       - name: Firebreak
-        uses: mabel-dev/firebreak@v1.1.0
+        uses: mabel-dev/firebreak@v1.2.0
         with:
           target: dir:.
 ```
@@ -79,7 +79,7 @@ jobs:
         run: docker build -t "my-app:${GITHUB_SHA}" .
 
       - name: Firebreak
-        uses: mabel-dev/firebreak@v1.1.0
+        uses: mabel-dev/firebreak@v1.2.0
         with:
           target: docker:my-app:${{ github.sha }}
 
@@ -102,7 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: mabel-dev/firebreak@v1.1.0
+      - uses: mabel-dev/firebreak@v1.2.0
         with:
           target: dir:.
 ```
@@ -119,11 +119,22 @@ jobs:
 
 | Rule | Blocks a CVE when |
 | --- | --- |
-| `kev` | it is listed in CISA's Known Exploited Vulnerabilities catalog |
+| `kev` | it is listed in CISA's Known Exploited Vulnerabilities catalog (1,815 CVEs in December 2026) |
+| `kev-remote` | it is in KEV, and its CVSS v3 score says an attacker can reach it over the network with no user interaction (1,061 of those 1,815). A KEV CVE with no CVSS v3 score is blocked too. |
 
-Each rule is one comparison on one column of the NVD table, declared in
-[`rules.json`](rules.json). The same declaration builds the query and judges the findings, so the
-two can't disagree. The table also carries CVSS scores and vectors, CISA's SSVC exploitation
+`kev-remote` is the narrower gate: it lets through KEV CVEs that need local access, physical
+access or a user to click something. Choose it with `rules: kev-remote`:
+
+```yaml
+      - uses: mabel-dev/firebreak@v1.2.0
+        with:
+          target: docker:my-app:${{ github.sha }}
+          rules: kev-remote
+```
+
+Rules are declared in [`rules.json`](rules.json): each is a comparison on one column of the NVD
+table, or an `all` / `any` group of them. The same declaration builds the query and judges the
+findings, so the two can't disagree. The table also carries CVSS scores and vectors, CISA's SSVC exploitation
 status and whether NVD lists an exploit reference, which is where further rules will come from.
 
 ## Outputs
