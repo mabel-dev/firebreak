@@ -4,7 +4,7 @@ Status: released in v1.3.0, December 2026.
 
 ## Why
 
-Firebreak's verdict lives only in the run log. Saving each scan to a dataset makes CI a data
+Optyk CVE Gate's verdict lives only in the run log. Saving each scan to a dataset makes CI a data
 source: the scans sit beside whatever else lives in that workspace (Optyk's assets, moves and
 findings tables, for one) and can be queried, joined and charted. Examples: which images still
 ship a KEV CVE, when a fix landed, which repositories have never been gated.
@@ -23,7 +23,7 @@ ship a KEV CVE, when a fix landed, which repositories have never been gated.
 ## Shape
 
 ```
-Install Grype → Firebreak (the gate) → Save to Opteryx
+Install Grype → Optyk CVE Gate (the gate) → Save to Opteryx
                   │ writes record.ndjson        if: !cancelled() && save-to != ''
                   │ when save-to is set         continue-on-error, always exits 0
 ```
@@ -100,7 +100,7 @@ until commit, so there's nothing to clean up.
 
 ## Choices
 
-- **Bash and curl, not the `opteryx-upload` action or Python client.** Firebreak is Bash plus jq
+- **Bash and curl, not the `opteryx-upload` action or Python client.** Optyk CVE Gate is Bash plus jq
   with no install step beyond Grype. The flow is five requests, and the client's value (sampling
   big Parquet, streaming, inference) doesn't apply to one small NDJSON file.
 - **Declared, not `auto`.** `auto` would infer the types for a new dataset, and that has to be

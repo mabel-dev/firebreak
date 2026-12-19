@@ -1,15 +1,17 @@
-# Firebreak
+# Optyk CVE Gate
+
+_Formerly Firebreak. The repository was `mabel-dev/firebreak`; GitHub redirects the old name._
 
 Stop a build when it would ship a vulnerability that attackers are already exploiting.
 
-Most scanners list every CVE they find, and a list of hundreds gets ignored. Firebreak fails the
+Most scanners list every CVE they find, and a list of hundreds gets ignored. Optyk CVE Gate fails the
 step only for the CVEs that CISA has confirmed are exploited in the wild: the
 [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
 (KEV), about 1,800 of the more than 440,000 CVEs in NVD. Everything else passes.
 
 ```yaml
-      - name: Firebreak
-        uses: mabel-dev/firebreak@v1.3.0
+      - name: Optyk CVE Gate
+        uses: mabel-dev/optyk-cve-gate@v1.3.1
         with:
           target: dir:.
 ```
@@ -20,7 +22,7 @@ No token, no account, no API key. (Saving scans to Opteryx is optional and needs
 
 1. [Grype](https://github.com/anchore/grype) scans your target and lists every known
    vulnerability in it.
-2. Firebreak fetches the CVEs the rules block from a public copy of NVD
+2. Optyk CVE Gate fetches the CVEs the rules block from a public copy of NVD
    (`public.security.nvd_vulnerabilities` on [Opteryx](https://opteryx.app)), over OData with no
    sign-in.
 3. Every Grype finding is checked under its own id and each related id, so a GitHub advisory
@@ -78,8 +80,8 @@ jobs:
       - name: Build
         run: docker build -t "my-app:${GITHUB_SHA}" .
 
-      - name: Firebreak
-        uses: mabel-dev/firebreak@v1.3.0
+      - name: Optyk CVE Gate
+        uses: mabel-dev/optyk-cve-gate@v1.3.1
         with:
           target: docker:my-app:${{ github.sha }}
 
@@ -102,7 +104,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: mabel-dev/firebreak@v1.3.0
+      - uses: mabel-dev/optyk-cve-gate@v1.3.1
         with:
           target: dir:.
 ```
@@ -129,7 +131,7 @@ jobs:
 access or a user to click something. Choose it with `rules: kev-remote`:
 
 ```yaml
-      - uses: mabel-dev/firebreak@v1.3.0
+      - uses: mabel-dev/optyk-cve-gate@v1.3.1
         with:
           target: docker:my-app:${{ github.sha }}
           rules: kev-remote
@@ -162,17 +164,17 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write    # Firebreak signs in to Opteryx with the job's OIDC token
+      id-token: write    # Optyk CVE Gate signs in to Opteryx with the job's OIDC token
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t "my-app:${GITHUB_SHA}" .
-      - uses: mabel-dev/firebreak@v1.3.0
+      - uses: mabel-dev/optyk-cve-gate@v1.3.1
         with:
           target: docker:my-app:${{ github.sha }}
           save-to: acme.security.firebreak_scans
 ```
 
-**No secret.** Firebreak exchanges the job's GitHub OIDC token for an Opteryx access token
+**No secret.** Optyk CVE Gate exchanges the job's GitHub OIDC token for an Opteryx access token
 ([credential-less authentication](https://docs.opteryx.app/docs/guides/oidc-authentication)).
 Set up once:
 
@@ -203,14 +205,14 @@ step still passes or fails exactly as it would have, a warning annotation and th
 why the rows weren't saved, and `saved` is `false`. To require the record, fail on it:
 
 ```yaml
-      - uses: mabel-dev/firebreak@v1.3.0
+      - uses: mabel-dev/optyk-cve-gate@v1.3.1
         id: firebreak
         with:
           target: dir:.
           save-to: acme.security.firebreak_scans
       - if: ${{ !cancelled() && steps.firebreak.outputs.saved != 'true' }}
         run: |
-          echo "::error::Firebreak's scan was not saved"
+          echo "::error::Optyk CVE Gate's scan was not saved"
           exit 1
 ```
 
@@ -237,15 +239,15 @@ The [design note](docs/save-to.md) covers the requests it makes and why.
 
 ## Configuration advice
 
-A gate only holds if its verdict has to be respected. So Firebreak also checks the branch that pull requests
+A gate only holds if its verdict has to be respected. So Optyk CVE Gate also checks the branch that pull requests
 merge into (the pull request's base, or else the default branch), and adds advice to the job
 summary, with a notice annotation for each item, when:
 
 - the branch has no branch protection and no rulesets, so anyone with write access can push
   straight to it;
 - the branch does not require a pull request before merging;
-- on a pull request run, Firebreak's job is not a required status check, so the pull request can
-  be merged while Firebreak is failing.
+- on a pull request run, Optyk CVE Gate's job is not a required status check, so the pull request can
+  be merged while Optyk CVE Gate is failing.
 
 With [`save-to`](#saving-scans-to-opteryx), the checks are also saved, one row per check, passed or not, to the dataset
 `github_configuration` in the same collection as the scans (`acme.security.github_configuration` for
@@ -262,13 +264,13 @@ of Optyk's own configuration checks:
 | `check_name` | VARCHAR | what the check asks, in words |
 | `severity` | VARCHAR | `high` or `medium` |
 | `passed` | BOOLEAN | null when it couldn't be checked |
-| `evidence` | VARCHAR | what Firebreak saw |
+| `evidence` | VARCHAR | what Optyk CVE Gate saw |
 | `fix` | VARCHAR | the advice; null when the check passed |
 
 If the checks can't be saved, that's a warning. The `saved` output still reports only the scan.
 
 This is advice only: it never fails the step or changes the verdict. It runs once per job, however
-many times the job uses Firebreak. If the settings can't be read, the summary says so and nothing
+many times the job uses Optyk CVE Gate. If the settings can't be read, the summary says so and nothing
 else happens. Turn it off with `branch-advice: false`.
 
 The job's own token is enough for nearly all of it. Rulesets and the required checks of classic
@@ -277,7 +279,7 @@ branch protection are visible to any token that can read the repository. Two thi
 | To see | The job needs |
 | --- | --- |
 | whether classic branch protection requires a pull request | a token with Administration: read, as `github-token` (the job's own token can never have it; rulesets don't need it) |
-| the job's exact check name, as GitHub shows it | `permissions: actions: read`. Without it, Firebreak uses the job's id, which is the check name only when the job sets no `name:` and has no matrix, and the advice says so. |
+| the job's exact check name, as GitHub shows it | `permissions: actions: read`. Without it, Optyk CVE Gate uses the job's id, which is the check name only when the job sets no `name:` and has no matrix, and the advice says so. |
 
 ## Runners
 
@@ -301,7 +303,7 @@ The response comes in pages of 100; follow `@odata.nextLink`, or set `$top` (up 
 
 ## Credits
 
-Scanning is done by [Grype](https://github.com/anchore/grype) from Anchore, Apache-2.0. Firebreak
+Scanning is done by [Grype](https://github.com/anchore/grype) from Anchore, Apache-2.0. Optyk CVE Gate
 downloads a pinned Grype release at run time and checks it against its published SHA-256; Grype
 then downloads its own vulnerability database.
 

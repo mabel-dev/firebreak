@@ -1,4 +1,4 @@
-name: Firebreak CVE Gate
+name: Optyk CVE Gate
 description: Fail the build when it ships a CVE that attackers are known to exploit (CISA KEV), checked by Grype.
 author: mabel-dev
 
@@ -47,7 +47,7 @@ inputs:
     description: >-
       Check the branch that pull requests merge into (a pull request's base, else the default
       branch) and add configuration advice to the job summary: whether it requires a pull request,
-      and whether Firebreak's check must pass before merging. Advice is a notice, never a failure,
+      and whether Optyk CVE Gate's check must pass before merging. Advice is a notice, never a failure,
       and is given once per job. With save-to, the checks are also saved, one row per check, to
       the dataset github_configuration in the same collection as the scans, for Optyk's
       recommendations. Set to false to turn it off.
@@ -57,7 +57,7 @@ inputs:
     description: >-
       The token branch-advice reads the repository's settings with. The job's own token is enough,
       except for classic branch protection's pull request setting, which needs a token with
-      Administration: read. With `actions: read`, Firebreak finds its job's exact check name.
+      Administration: read. With `actions: read`, Optyk CVE Gate finds its job's exact check name.
     required: false
     default: ${{ github.token }}
 
@@ -84,7 +84,7 @@ runs:
       env:
         GRYPE_CHECK_FOR_APP_UPDATE: "false"
 
-    - name: Firebreak
+    - name: Optyk CVE Gate
       id: gate
       shell: bash
       run: bash "$GITHUB_ACTION_PATH/lib/firebreak.sh"
