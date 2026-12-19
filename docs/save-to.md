@@ -1,6 +1,6 @@
 # Design note: `save-to`, saving each scan to an Opteryx dataset
 
-Status: implemented on branch `save-to-opteryx`, not released. December 2026.
+Status: released in v1.3.0, December 2026.
 
 ## Why
 

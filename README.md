@@ -9,7 +9,7 @@ step only for the CVEs that CISA has confirmed are exploited in the wild: the
 
 ```yaml
       - name: Firebreak
-        uses: mabel-dev/firebreak@v1.2.0
+        uses: mabel-dev/firebreak@v1.3.0
         with:
           target: dir:.
 ```
@@ -79,7 +79,7 @@ jobs:
         run: docker build -t "my-app:${GITHUB_SHA}" .
 
       - name: Firebreak
-        uses: mabel-dev/firebreak@v1.2.0
+        uses: mabel-dev/firebreak@v1.3.0
         with:
           target: docker:my-app:${{ github.sha }}
 
@@ -102,7 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: mabel-dev/firebreak@v1.2.0
+      - uses: mabel-dev/firebreak@v1.3.0
         with:
           target: dir:.
 ```
@@ -129,7 +129,7 @@ jobs:
 access or a user to click something. Choose it with `rules: kev-remote`:
 
 ```yaml
-      - uses: mabel-dev/firebreak@v1.2.0
+      - uses: mabel-dev/firebreak@v1.3.0
         with:
           target: docker:my-app:${{ github.sha }}
           rules: kev-remote
@@ -150,7 +150,7 @@ status and whether NVD lists an exploit reference, which is where further rules 
 
 ## Saving scans to Opteryx
 
-Optional, and off unless you set `save-to`. Not in a release yet: use `@main` until the next one. With it, every scan becomes rows in an
+Optional, and off unless you set `save-to`. Since v1.3.0. With it, every scan becomes rows in an
 [Opteryx](https://opteryx.app) dataset: one row per finding, blocked or not, with the image or
 target, package, version, fixed-in versions, CVE, whether it was blocked and by which rule, and the
 repository, commit and run. Blocked scans are saved too. A scan with no findings writes one row
@@ -166,7 +166,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t "my-app:${GITHUB_SHA}" .
-      - uses: mabel-dev/firebreak@main
+      - uses: mabel-dev/firebreak@v1.3.0
         with:
           target: docker:my-app:${{ github.sha }}
           save-to: acme.security.firebreak_scans
@@ -203,7 +203,7 @@ step still passes or fails exactly as it would have, a warning annotation and th
 why the rows weren't saved, and `saved` is `false`. To require the record, fail on it:
 
 ```yaml
-      - uses: mabel-dev/firebreak@main
+      - uses: mabel-dev/firebreak@v1.3.0
         id: firebreak
         with:
           target: dir:.
